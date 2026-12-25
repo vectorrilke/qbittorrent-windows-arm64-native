@@ -5,10 +5,10 @@ on:
     inputs:
       qbt_tag:
         description: Upstream qBittorrent tag
-        default: release-5.3.1
+        default: release-5.3.2
       libtorrent_ref:
         description: libtorrent-rasterbar tag, branch or commit
-        default: 87b77c039e
+        default: f842b09db3
       qt_version:
         description: Qt version
         default: 6.11.3
@@ -45,8 +45,8 @@ permissions:
 env:
   # ---- Versions: edit these (or use the dispatch inputs) to pick what gets built ----
   # Match the "Library versions" table on qbittorrent.org for the release you build.
-  QBT_TAG: ${{ inputs.qbt_tag || 'release-5.3.1' }}
-  LIBTORRENT_REF: ${{ inputs.libtorrent_ref || '87b77c039e' }} # 2.1.3+git87b77c039e
+  QBT_TAG: ${{ inputs.qbt_tag || 'release-5.3.2' }}
+  LIBTORRENT_REF: ${{ inputs.libtorrent_ref || 'f842b09db3' }} # 2.1.3+gitf842b09db3
   QT_VERSION: ${{ inputs.qt_version || '6.11.3' }}
   BOOST_VERSION: ${{ inputs.boost_version || '1.92.0' }}
   # OpenSSL and zlib come from vcpkg; this ref decides their versions.
