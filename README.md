@@ -22,6 +22,9 @@ Each build workflow can also be run on its own and then only produces a workflow
 > **All builds come without installer, so they can be described as *"portable"*.** That means you need to manually unblock them in Windows Firewall. Usually your Windows Firewall (or other third-party antivirus software that you are using) asks on the first run of qBittorrent to *"Allow application to connect to Internet"*.
 
 ## Latest updates
+#### December 25, 2026
+> * qBittorrent **5.3.2** (libtorrent 2.1.3+gitf842b09db3, Qt 6.11.3, Boost 1.92.0).
+
 #### November 25, 2026
 > * qBittorrent **5.3.1** (libtorrent 2.1.3, Qt 6.11.3, Boost 1.92.0).
 
