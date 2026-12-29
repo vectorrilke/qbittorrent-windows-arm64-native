@@ -24,6 +24,10 @@ on:
         description: Publish a GitHub Release (otherwise only build the artifacts)
         type: boolean
         default: true
+      submit_winget:
+        description: After publishing a stable release, open a winget-pkgs PR for it
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -86,3 +90,45 @@ jobs:
             - Qt: ${{ needs.zip.outputs.qt_version }}
             - libtorrent: ${{ needs.zip.outputs.libtorrent_ref }}
             - Boost: ${{ needs.zip.outputs.boost_version }}
+
+  winget:
+    needs: [zip, static, release]
+    # Stable releases only, and only when the static exe (the winget installer) was built and published.
+    if: >-
+      ${{ !cancelled() && inputs.publish && inputs.submit_winget
+      && needs.release.result == 'success' && needs.static.result == 'success'
+      && !contains(needs.zip.outputs.qbt_version, 'rc')
+      && !contains(needs.zip.outputs.qbt_version, 'beta') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Skip if a PR for this version already exists
+        id: existing
+        env:
+          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          VERSION: ${{ needs.zip.outputs.qbt_version }}
+        run: |
+          n=$(gh pr list --repo microsoft/winget-pkgs --state all \
+            --search "VectorRilke.qBittorrent-arm64 version $VERSION in:title" \
+            --json number --jq length)
+          echo "found=$n" >> "$GITHUB_OUTPUT"
+
+      - name: Submit winget PR
+        if: steps.existing.outputs.found == '0'
+        id: submit
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: VectorRilke.qBittorrent-arm64
+          version: ${{ needs.zip.outputs.qbt_version }}
+          release-tag: v${{ needs.zip.outputs.qbt_version }}-arm64
+          installers-regex: '_arm64_static\.exe$'
+          release-notes-url: ${{ github.server_url }}/${{ github.repository }}/releases/tag/v${{ needs.zip.outputs.qbt_version }}-arm64
+          fork-user: vectorrilke
+          token: ${{ secrets.WINGET_TOKEN }}
+
+      - name: Summary
+        run: |
+          if [ "${{ steps.existing.outputs.found }}" != "0" ]; then
+            echo "winget PR for ${{ needs.zip.outputs.qbt_version }} already exists, skipped." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "winget PR: ${{ steps.submit.outputs.pr-url }}" >> "$GITHUB_STEP_SUMMARY"
+          fi
