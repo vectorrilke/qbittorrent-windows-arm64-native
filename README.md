@@ -49,15 +49,13 @@ Many thanks for the original effort and groundwork.
   
 ## Downloads
 
-- Download the [latest ARM64 release](https://github.com/vectorrilke/qbittorrent-windows-arm64-native/releases/latest).
-
-The build is also available on winget:
+Download the [latest ARM64 release](https://github.com/vectorrilke/qbittorrent-windows-arm64-native/releases/latest) or winget (which can be few days behind):
 
 ```powershell
 winget install VectorRilke.qBittorrent-arm64
 ```
 
-Each release has two files:
+Each release comes in two versions:
 
 | File | What it is |
 |------|------------|
